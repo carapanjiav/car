@@ -15,6 +15,11 @@
 #define EV_START_BUTTON  0xA1
 #define EV_DUTY_SLIDER   0xA2
 
+#define EV_DISTANCE_SLIDER_1  0xA3
+#define EV_TIME_SLIDER_1  0xA4
+#define EV_DISTANCE_SLIDER_2  0xA5
+#define EV_TIME_SLIDER_2  0xA6
+
 #define ENCODER_SLOTS       8
 #define WHEEL_RADIUS_MM     32.0f
 #define GEAR_RATIO          1.0f
@@ -22,7 +27,8 @@
 
 #define PAGE_START  "pageStart"
 #define PAGE_SPEED  "pageSpeed"
-#define PAGE_INFO   "pageInfo"
+#define PAGE_TEST   "pageTest"
+#define PAGE_TEST   "pageTest2"
 
 int main(void)
 {
@@ -34,6 +40,11 @@ int main(void)
     float rpm = 0.0f;
     float speed_mm_s = 0.0f;
     float period_ms = 0.0f;
+    float distance1 = 0.0f;
+    float distance2 = 0.0f;
+    float time1 = 0.0f;
+    float time2 = 0.0f;
+    int cycle = 0;
     uint8_t event_id = 0;
     uint8_t event_value = 0;
     uint8_t running = 0;
@@ -80,6 +91,26 @@ int main(void)
                     }
                     break;
 
+                case EV_DISTANCE_SLIDER_1:
+                    distance1 = (event_value > 100U) ? 100U : event_value;
+                    nex_cmd(PAGE_TEST ".t0.txt=\"Distance 1: %u%%\"", distance1);
+                    break;
+                
+                case EV_DISTANCE_SLIDER_2:
+                    distance2 = (event_value > 100U) ? 100U : event_value;
+                    nex_cmd(PAGE_TEST ".t2.txt=\"Distance 2: %u%%\"", distance2);
+                    break;
+
+                case EV_TIME_SLIDER_1:
+                    time1 = (event_value > 100U) ? 100U : event_value;
+                    nex_cmd(PAGE_TEST ".t1.txt=\"Time 1: %u%%\"", time1);
+                    break;
+
+                case EV_TIME_SLIDER_2:
+                    time2 = (event_value > 100U) ? 100U : event_value;
+                    nex_cmd(PAGE_TEST ".t3.txt=\"Time 2: %u%%\"", time2);
+                    break;
+
                 default:
                     break;
             }
@@ -115,7 +146,7 @@ int main(void)
                 }
             }
             
-            nex_cmd(PAGE_INFO ".t0.txt=\"Voltage: %.2f V\"", voltage());
+            nex_cmd(PAGE_SPEED ".t4.txt=\"Voltage: %.2f V\"", voltage());
         }
 
         _delay_ms(10);
